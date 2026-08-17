@@ -1,0 +1,807 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CSV="$SCRIPT_DIR/saves.csv"
+UNDERTALE_DIR="$HOME/Library/Application Support/com.tobyfox.undertale"
+
+# ── file0 variable map ────────────────────────────────────────────────────────
+# Format: line_number TAB variable_name
+# Flags start at line 31 (flag_0). "unused" flags are named flag_<0-based-index>.
+FILE0_VARS=$(cat <<'VARS'
+1	name
+2	love
+3	maxhp
+4	maxen
+5	attac
+6	wstrength
+7	def
+8	adef
+9	speed
+10	exp
+11	gold
+12	kills_total
+13	item_slot_1
+14	phone_option_1
+15	item_slot_2
+16	phone_option_2
+17	item_slot_3
+18	phone_option_3
+19	item_slot_4
+20	phone_option_4
+21	item_slot_5
+22	phone_option_5
+23	item_slot_6
+24	phone_option_6
+25	item_slot_7
+26	phone_option_7
+27	item_slot_8
+28	phone_option_8
+29	equipped_weapon
+30	equipped_armor
+31	flag_0
+32	flag_1
+33	flag_2
+34	flag_3
+35	undyne_trigger_override
+36	fun
+37	hard_mode
+38	true_pacifist
+39	disable_random_encounters
+40	flowey_stalking
+41	spared_last
+42	escaped_last
+43	killed_last
+44	bored_dummy
+45	status_dummy
+46	in_battle
+47	type_heart_transition
+48	can_access_menu
+49	flag_18
+50	flag_19
+51	animation_index
+52	cooked_noodles
+53	name_color
+54	monsters_spared
+55	monsters_escaped
+56	dialogues_skipped
+57	debug_genocide
+58	spared_specific
+59	debug_text_skip
+60	flag_29
+61	meet_the_first_frog
+62	pushed_rock_1
+63	pushed_rock_2
+64	pushed_rock_3
+65	candies_taken
+66	pushed_rock_3_again
+67	napstablook_status
+68	waited_toriel
+69	flag_38
+70	flag_39
+71	greeted_toriel
+72	flirted_toriel
+73	call_mom_toriel
+74	ruins_switches_pressed
+75	disobeyed_toriel
+76	status_toriel
+77	choice_flavour_changed
+78	status_creepy_tundra
+79	flag_48
+80	flag_49
+81	know_water_sausage
+82	wrong_switches_pressed_counter
+83	status_doggo
+84	status_dogcouple
+85	status_greaterdog
+86	status_lesserdog
+87	status_snowman
+88	status_snowdrake
+89	choice_puzzle
+90	spider_donations_total
+91	nicecream_donations_total
+92	flag_61
+93	choice_ate_left_spaghetti
+94	xoxo_resets
+95	toggled_snow_switch
+96	got_snowpoff_gold
+97	flirted_papyrus_fight
+98	status_papyrus
+99	fought_papyrus
+100	debug_bpants_alt_dialogue
+101	progress_tundra_battles
+102	flag_71
+103	status_inn
+104	stayed_inn
+105	betrayed_gyftrot
+106	armor_papyrus_inquiry
+107	choice_papyrus_inquiry
+108	armor_undyne_saw
+109	strong_tough_glove
+110	nicecream_business
+111	punchcards_bought
+112	status_shyren
+113	papyrus_sink_event_occurred
+114	got_couch_gold
+115	flag_84
+116	have_umbrella
+117	music_statue_on
+118	flag_87
+119	dated_papyrus
+120	dated_sans1
+121	choice_mkid_umbrella
+122	interacted_waterfall
+123	status_stable
+124	dated_napstablook
+125	current_napstablook_song
+126	aaron_woshua_event
+127	conversation_emblem
+128	creepy_friend_seen
+129	saved_mkid
+130	undyne_difficulty
+131	got_ribbon
+132	flag_101
+133	got_toyknife
+134	got_bscotch_pie
+135	got_quiche
+136	got_tutu
+137	got_ballet_shoes
+138	got_artifact
+139	got_spacefood
+140	got_instant_noodles
+141	got_frying_pan
+142	got_apron
+143	got_glamburger_trashcan
+144	got_gold_trashcan
+145	got_dagger
+146	got_locket
+147	flag_116
+148	flag_117
+149	flag_118
+150	flag_119
+151	flag_120
+152	flag_121
+153	flag_122
+154	flag_123
+155	flag_124
+156	flag_125
+157	flag_126
+158	flag_127
+159	flag_128
+160	flag_129
+161	yellow_froggit
+162	yellow_whimsun
+163	yellow_moldsmal
+164	yellow_loox
+165	yellow_vegetoid
+166	yellow_migosp
+167	yellow_snowdrake
+168	yellow_icecap
+169	yellow_gyftrot
+170	yellow_doggo
+171	yellow_dogamy_dogaressa
+172	yellow_lesserdog
+173	yellow_greatdog
+174	yellow_aaron
+175	yellow_moldsmalx
+176	yellow_woshua
+177	yellow_temmie
+178	yellow_maddummy
+179	yellow_vulkin
+180	yellow_tsunderplane
+181	yellow_pyrope
+182	yellow_finalfroggit
+183	yellow_whimsalot
+184	yellow_astigmatism
+185	yellow_madjick
+186	yellow_finalknight
+187	yellow_endogeny
+188	flag_157
+189	flag_158
+190	flag_159
+191	flag_160
+192	flag_161
+193	flag_162
+194	flag_163
+195	flag_164
+196	flag_165
+197	flag_166
+198	flag_167
+199	flag_168
+200	flag_169
+201	flag_170
+202	flag_171
+203	flag_172
+204	flag_173
+205	flag_174
+206	flag_175
+207	flag_176
+208	flag_177
+209	flag_178
+210	flag_179
+211	flag_180
+212	flag_181
+213	flag_182
+214	flag_183
+215	flag_184
+216	flag_185
+217	flag_186
+218	flag_187
+219	flag_188
+220	flag_189
+221	flag_190
+222	conversation_toriel_pacifist
+223	conversation_sans_pacifist
+224	conversation_undyne_pacifist
+225	unlock_napsta_pacifist
+226	conversation_papyrus_pacifist
+227	conversation_alphys_pacifist
+228	conversation_asgore_pacifist
+229	conversation_mettaton_pacifist
+230	conversation_napstablook_pacifist
+231	kills_area_pointer
+232	kills
+233	kills_ruins
+234	kills_tundra
+235	kills_water
+236	kills_hotland
+237	kills_hotland_2
+238	kills_hotland_3
+239	flag_208
+240	flag_209
+241	flag_210
+242	flag_211
+243	flag_212
+244	flag_213
+245	flag_214
+246	flag_215
+247	flag_216
+248	flag_217
+249	flag_218
+250	flag_219
+251	flag_220
+252	genocide_ruins
+253	genocide_tundra
+254	genocide_water
+255	genocide_hotland
+256	genocide_core
+257	flag_226
+258	flag_227
+259	flag_228
+260	flag_229
+261	flag_230
+262	flag_231
+263	flag_232
+264	flag_233
+265	flag_234
+266	flag_235
+267	flag_236
+268	flag_237
+269	flag_238
+270	flag_239
+271	flag_240
+272	flag_241
+273	flag_242
+274	flag_243
+275	flag_244
+276	flag_245
+277	flag_246
+278	flag_247
+279	flag_248
+280	flag_249
+281	nicecream_finished
+282	killed_undyne_ex
+283	killed_glad_dummy
+284	killed_snowman
+285	interacted_crosswords
+286	robbed_snowdin
+287	robbed_core
+288	flag_257
+289	flag_258
+290	flag_259
+291	used_recovery_item
+292	interacted_fakedog
+293	delivered_seatea
+294	delivered_cinnabun
+295	delivered_hotdog
+296	tem_sell_parameter1
+297	tem_sell_parameter2
+298	status_hotel
+299	flag_268
+300	allergy_tem_talked
+301	glowshrooms_on
+302	fighting_sans
+303	geeettttttt_dunked_on
+304	flag_273
+305	flag_274
+306	tundra_stick_broken
+307	temmie_college_paid
+308	fun_call_occurred
+309	completed_tile_puzzle
+310	interacted_clamgirl
+311	conversation_elderpuzzles
+312	status_sosorry
+313	encountered_glyde
+314	check_papyrus_kitchen_again
+315	undyne_spears_anger
+316	flag_285
+317	conversation_toriel_sms
+318	conversation_sms_readed
+319	failed_defusing
+320	stepped_green_tile
+321	bonebox_dialogue_genocide
+322	maze_dialogue_genocide
+323	gold_inside_dogshrine
+324	gold_needed_dogshrine
+325	doglevel
+326	donation_counter
+327	can_donate
+328	flag_297
+329	flag_298
+330	flag_299
+331	dimensional_box_a_1
+332	dimensional_box_a_2
+333	dimensional_box_a_3
+334	dimensional_box_a_4
+335	dimensional_box_a_5
+336	dimensional_box_a_6
+337	dimensional_box_a_7
+338	dimensional_box_a_8
+339	dimensional_box_a_9
+340	dimensional_box_a_10
+341	dimensional_box_a_11
+342	dimensional_box_a_12
+343	dimensional_box_b_1
+344	dimensional_box_b_2
+345	dimensional_box_b_3
+346	dimensional_box_b_4
+347	dimensional_box_b_5
+348	dimensional_box_b_6
+349	dimensional_box_b_7
+350	dimensional_box_b_8
+351	dimensional_box_b_9
+352	dimensional_box_b_10
+353	dimensional_box_b_11
+354	dimensional_box_b_12
+355	flag_324
+356	flag_325
+357	flag_326
+358	flag_327
+359	flag_328
+360	flag_329
+361	flag_330
+362	flag_331
+363	flag_332
+364	flag_333
+365	flag_334
+366	flag_335
+367	flag_336
+368	flag_337
+369	flag_338
+370	flag_339
+371	flag_340
+372	flag_341
+373	flag_342
+374	flag_343
+375	flag_344
+376	flag_345
+377	flag_346
+378	flag_347
+379	flag_348
+380	flag_349
+381	status_undyne
+382	undyne_hp_left
+383	fought_undyne
+384	poured_water_ground
+385	conversation_papyrus_calls
+386	choice_maddummy
+387	completed_piano_puzzle
+388	counter_water_battles
+389	counter_water2_battles
+390	flag_359
+391	rain_parameters_1
+392	rain_parameters_2
+393	rain_parameters_3
+394	rain_parameters_4
+395	rain_parameters_5
+396	flag_365
+397	have_water
+398	disable_alphys_calls
+399	disable_alphys_statuses
+400	counter_alphys_statuses
+401	quick_battle
+402	laser1_off
+403	laser2_on
+404	interrup_alphys
+405	completed_shoot_puzzle1
+406	completed_shoot_puzzle2
+407	conveyor_puzzle_variable
+408	failed_jetpack_segment
+409	hot_dogs_money_spent
+410	conversation_hotdogs
+411	headdogs_counter
+412	reached_headdogs_limit
+413	muffet_bribe_price
+414	muffet_bribe_money_spent
+415	flag_384
+416	status_yellow_button
+417	completed_bridgeseed_puzzle
+418	won_ball_game
+419	fall_animation_parameters
+420	dated_undyne
+421	undyne_expression
+422	choice_meal_grillby
+423	flag_392
+424	madjick_audio
+425	flag_394
+426	bombs_defused
+427	fought_muffet
+428	killed_muffet
+429	current_elevator_floor
+430	completed_shoot_puzzle3
+431	completed_shoot_puzzle4
+432	asked_papyrus_rg
+433	killed_rg
+434	spider_sale_big_spendings
+435	laser3_off
+436	conversation_wares
+437	conversation_mettaton
+438	conversation_alphys
+439	progress_hotland_battles
+440	got_napstablook_friend_req
+441	flag_410
+442	flag_411
+443	flag_412
+444	dated_sans2
+445	got_alphys_advice1
+446	got_alphys_advice2
+447	got_alphys_advice3
+448	got_alphys_advice4
+449	completed_shoot_puzzle5
+450	entered_room_fire_core_warrior
+451	opened_forcefield_hotland
+452	counter_enemies_bridge
+453	flag_422
+454	progress_core_battles
+455	turn_mettaton
+456	killed_mettaton
+457	progress_core_battles2
+458	flag_427
+459	flag_428
+460	flag_429
+461	alphys_expression
+462	current_final_floor
+463	rode_long_elevator
+464	unlocked_mettaton_house
+465	choice_flamey_challenge
+466	status_bpants
+467	conversation_mtt
+468	conversation_girls
+469	flag_438
+470	flag_439
+471	water_taken_amount
+472	water_wasted_amount
+473	got_gun
+474	got_cowboy_hat
+475	got_mystery_key
+476	got_face_steak
+477	flag_446
+478	flag_447
+479	flag_448
+480	flag_449
+481	progress_early_story
+482	flag_451
+483	have_castle_key1
+484	have_castle_key2
+485	unlocked_latchkey
+486	early_story_parameter1
+487	early_story_parameter2
+488	told_asgore_ready
+489	experience_cosmic_garbage
+490	riverman_destination
+491	got_tem_village_hint
+492	tem_boat_version
+493	pyparus_call_counter
+494	flag_463
+495	flag_464
+496	debug_undyne
+497	flag_466
+498	flag_467
+499	flag_468
+500	flag_469
+501	called_pyparus_weather
+502	flag_471
+503	flag_472
+504	flag_473
+505	flag_474
+506	flowey_killed
+507	asgore_killed
+508	flag_477
+509	flag_478
+510	entered_trulab_hub
+511	completed_truelab
+512	truelab_event_1
+513	truelab_event_2
+514	truelab_event_3
+515	truelab_event_4
+516	truelab_event_5
+517	truelab_event_6
+518	truelab_event_7
+519	truelab_event_8
+520	truelab_event_9
+521	truelab_event_10
+522	truelab_event_11
+523	truelab_event_12
+524	dated_alphys
+525	status_undyne_letter
+526	popato_chisps_bought
+527	conversation_onionsan
+528	got_sans_room_key
+529	flag_498
+530	seen_cast_credits
+531	fighting_asriel
+532	conversation_asriel_fight
+533	but_it_refused
+534	dreamed_asriel_fight
+535	checkpoint_asriel_fight
+536	saved_lost_soul_undyne
+537	saved_lost_soul_alphys
+538	saved_lost_soul_pyparus
+539	saved_lost_soul_toriel
+540	toggle_final_beam
+541	plot_over
+542	conversation_asriel2
+543	plot
+544	menuchoice_item
+545	menuchoice_stat
+546	menuchoice_cell
+547	current_song
+548	current_room
+549	current_time
+VARS
+)
+
+usage() {
+    echo "Usage: undertaler <command> [args...]"
+    echo ""
+    echo "Commands:"
+    echo "  pull <route> <description>               Load repo save into Undertale"
+    echo "  push <route> <description>               Store Undertale's current save into repo"
+    echo "  edit <route> <description> <var> <val>   Edit a file0 variable in a repo save"
+    echo "  edit <var> <val>                         Edit Undertale's live file0 directly"
+    echo "  vars [filter]                            List file0 variable names (optional grep filter)"
+    echo ""
+    echo "  route        pacifist | genocide"
+    echo "  description  snake_case label (see saves.csv)"
+    echo "  var          variable name (see 'undertaler vars') or line number 1-549"
+    echo ""
+    echo "Examples:"
+    echo "  undertaler pull pacifist temmie_village"
+    echo "  undertaler push pacifist temmie_village"
+    echo "  undertaler edit pacifist temmie_village gold 9999"
+    echo "  undertaler edit pacifist temmie_village name Chara"
+    echo "  undertaler edit pacifist temmie_village 36 42"
+    echo "  undertaler edit gold 9999"
+    echo "  undertaler vars"
+    echo "  undertaler vars kills"
+    exit 1
+}
+
+# Resolve a variable name or line number → line number in file0.
+# Prints the line number on stdout; exits non-zero on error.
+resolve_var() {
+    local var="$1"
+    if [[ "$var" =~ ^[0-9]+$ ]]; then
+        if (( var < 1 || var > 549 )); then
+            echo "Error: line number $var is out of range (1-549)" >&2
+            exit 1
+        fi
+        echo "$var"
+        return
+    fi
+    local matches
+    matches=$(printf '%s\n' "$FILE0_VARS" \
+        | awk -F'\t' -v name="${var}" 'tolower($2) == tolower(name) { print $1 "\t" $2 }')
+    local count
+    count=$(printf '%s\n' "$matches" | grep -c '[^[:space:]]' || true)
+    if [[ "$count" -eq 0 ]]; then
+        echo "Error: unknown variable '$var'" >&2
+        echo "Run 'undertaler vars $var' to search, or 'undertaler vars' to list all." >&2
+        exit 1
+    fi
+    if [[ "$count" -gt 1 ]]; then
+        echo "Error: '$var' matches multiple lines — specify by line number:" >&2
+        printf '%s\n' "$matches" | awk -F'\t' '{ printf "  line %3s: %s\n", $1, $2 }' >&2
+        exit 1
+    fi
+    printf '%s\n' "$matches" | awk -F'\t' '{ print $1 }'
+}
+
+# Look up the folder for a given route+description in saves.csv.
+# Sets $folder; exits on error.
+resolve_save() {
+    local route="$1" description="$2"
+    if [[ "$route" != "pacifist" && "$route" != "genocide" ]]; then
+        echo "Error: route must be 'pacifist' or 'genocide' (got '$route')" >&2
+        exit 1
+    fi
+    folder=$(awk -F',' -v r="$route" -v d="$description" \
+        'NR > 1 && $1 == r && $3 == d { print $2; exit }' "$CSV")
+    if [[ -z "$folder" ]]; then
+        echo "Error: No save found for route='$route' description='$description'" >&2
+        echo "Run: grep '$description' \"$CSV\" to check available descriptions." >&2
+        exit 1
+    fi
+}
+
+if [[ $# -lt 1 ]]; then usage; fi
+
+command="$1"; shift
+
+case "$command" in
+    pull|push)
+        if [[ $# -lt 2 ]]; then
+            echo "Error: '$command' requires <route> and <description>" >&2
+            echo "" >&2
+            usage
+        fi
+
+        route="$1"
+        description="$2"
+        resolve_save "$route" "$description"
+
+        save_dir="$SCRIPT_DIR/${route}_saves/$folder"
+
+        if [[ ! -d "$UNDERTALE_DIR" ]]; then
+            echo "Error: Undertale save directory not found: $UNDERTALE_DIR" >&2
+            exit 1
+        fi
+
+        if [[ "$command" == "pull" ]]; then
+            if [[ ! -d "$save_dir" ]]; then
+                echo "Error: Save directory not found: $save_dir" >&2
+                exit 1
+            fi
+
+            echo "Route       : $route"
+            echo "Description : $description"
+            echo "Folder      : $folder"
+            echo "Source      : $save_dir"
+            echo "Destination : $UNDERTALE_DIR"
+            echo ""
+
+            for f in "$save_dir"/*; do
+                fname="$(basename "$f")"
+                cp -- "$f" "$UNDERTALE_DIR/$fname"
+                echo "  Copied $fname"
+            done
+
+            echo ""
+            echo "Save loaded successfully."
+        else
+            mkdir -p "$save_dir"
+
+            echo "Route       : $route"
+            echo "Description : $description"
+            echo "Folder      : $folder"
+            echo "Source      : $UNDERTALE_DIR"
+            echo "Destination : $save_dir"
+            echo ""
+
+            copied=0
+            for fname in file0 file8 file9 undertale.ini; do
+                src="$UNDERTALE_DIR/$fname"
+                if [[ -f "$src" ]]; then
+                    cp -- "$src" "$save_dir/$fname"
+                    echo "  Copied $fname"
+                    (( copied++ )) || true
+                fi
+            done
+
+            if [[ $copied -eq 0 ]]; then
+                echo "Warning: No save files found in $UNDERTALE_DIR" >&2
+                exit 1
+            fi
+
+            echo ""
+            echo "Save stored successfully."
+        fi
+        ;;
+
+    edit)
+        # Two supported forms:
+        # 1) undertaler edit <route> <description> <var> <value...>
+        # 2) undertaler edit <var> <value...>   (edits live Undertale save)
+        if [[ $# -lt 2 ]]; then
+            echo "Error: 'edit' requires either <var> <value> or <route> <description> <var> <value>" >&2
+            echo "" >&2
+            usage
+        fi
+
+        route=""
+        description=""
+        folder=""
+        target_label=""
+
+        if [[ $# -ge 4 ]]; then
+            route="$1"
+            description="$2"
+            var="$3"
+            value="${*:4}"
+            resolve_save "$route" "$description"
+            file0="$SCRIPT_DIR/${route}_saves/$folder/file0"
+            target_label="$SCRIPT_DIR/${route}_saves/$folder"
+        elif [[ $# -eq 2 ]]; then
+            var="$1"
+            value="$2"
+            file0="$UNDERTALE_DIR/file0"
+            target_label="$UNDERTALE_DIR"
+        else
+            echo "Error: invalid 'edit' arguments." >&2
+            echo "Use either: undertaler edit <var> <value>" >&2
+            echo "       or: undertaler edit <route> <description> <var> <value>" >&2
+            exit 1
+        fi
+
+        if [[ ! -f "$file0" ]]; then
+            echo "Error: file0 not found at $file0" >&2
+            exit 1
+        fi
+
+        linenum=$(resolve_var "$var")
+        varname=$(printf '%s\n' "$FILE0_VARS" \
+            | awk -F'\t' -v n="$linenum" '$1 == n { print $2 }')
+
+        # Read the current value (strip CR and trailing space)
+        old=$(sed -n "${linenum}p" "$file0" | tr -d '\r' | sed 's/ $//')
+
+        if [[ -n "$route" ]]; then
+            echo "Route       : $route"
+            echo "Description : $description"
+            echo "Folder      : $folder"
+        else
+            echo "Target      : live Undertale save"
+        fi
+        echo "Location    : $target_label"
+        echo "Variable    : $varname (line $linenum)"
+        printf "Old value   : %s\n" "$old"
+        printf "New value   : %s\n" "$value"
+        echo ""
+
+        # Edit file0 in place preserving CRLF and trailing space on numeric lines.
+        # Line 1 (name) has no trailing space; all others have one.
+        python3 -c "
+import sys
+path, linenum, value, is_name = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4] == '1'
+with open(path, 'rb') as f:
+    lines = f.read().split(b'\r\n')
+lines[linenum - 1] = value.encode() if is_name else value.encode() + b' '
+with open(path, 'wb') as f:
+    f.write(b'\r\n'.join(lines))
+" "$file0" "$linenum" "$value" "$( [[ "$linenum" -eq 1 ]] && echo 1 || echo 0 )"
+
+        if [[ -n "$route" ]]; then
+            echo "Saved. Run 'undertaler pull $route $description' to load into Undertale."
+        else
+            echo "Saved directly to Undertale's live save directory."
+        fi
+        ;;
+
+    vars)
+        filter="${1:-}"
+        if [[ -n "$filter" ]]; then
+            printf '%s\n' "$FILE0_VARS" \
+                | awk -F'\t' '{ printf "line %3s: %s\n", $1, $2 }' \
+                | grep -i "$filter" || echo "(no matches for '$filter')"
+        else
+            printf '%s\n' "$FILE0_VARS" \
+                | awk -F'\t' '{ printf "line %3s: %s\n", $1, $2 }'
+        fi
+        ;;
+
+    *)
+        echo "Error: Unknown command '$command'" >&2
+        echo "" >&2
+        usage
+        ;;
+esac
