@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;" />
+  <title>UNDERTALER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="titlebar">✦ UNDERTALER ✦</div>
+
+<div id="app">
+  <!-- ── Main layout ───────────────────────────────── -->
+  <div id="main-layout">
+
+    <!-- ── Left sidebar ──────────────────────────── -->
+    <aside id="sidebar">
+      <div id="game-selector">
+        <p>▸ SELECT GAME</p>
+        <button class="game-btn active" data-game="undertale">
+          <span class="soul">♥</span>UNDERTALE
+        </button>
+        <button class="game-btn" data-game="uty">
+          <span class="soul">♥</span>UNDERTALE YELLOW
+        </button>
+        <button class="game-btn" data-game="deltarune">
+          <span class="soul">♥</span>DELTARUNE
+        </button>
+      </div>
+
+      <!-- Chapter selector (Deltarune only) -->
+      <div id="dr-chapter-selector" style="display:none; padding:8px; border-bottom:1px solid #222;">
+        <p style="font-size:9px;letter-spacing:2px;color:#666;margin-bottom:6px;">▸ CHAPTER</p>
+        <div id="dr-chapter-btns" style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button class="ut-btn sm active" data-chapter="1">CH1</button>
+          <button class="ut-btn sm" data-chapter="2">CH2</button>
+          <button class="ut-btn sm" data-chapter="3">CH3</button>
+          <button class="ut-btn sm" data-chapter="4">CH4</button>
+        </div>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;padding:8px 0;">
+        <div class="file-list-hdr">SAVE FILES</div>
+        <div id="sidebar-file-list"></div>
+      </div>
+
+      <div id="sidebar-bottom">
+        <button class="ut-btn sm yellow" id="btn-quick-backup" style="width:100%">
+          ▲ BACKUP TO VAULT
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main content ───────────────────────────── -->
+    <main id="content">
+      <!-- Tab bar -->
+      <div id="tab-bar">
+        <button class="tab-btn active" data-tab="slots">SAVE SLOTS</button>
+        <button class="tab-btn" data-tab="library">LIBRARY</button>
+        <button class="tab-btn" data-tab="editor">EDITOR</button>
+        <button class="tab-btn" data-tab="vault">MY BACKUPS</button>
+      </div>
+
+      <!-- ── LIBRARY panel ─────────────────────────── -->
+      <div class="panel" id="panel-library">
+        <div style="display:flex;height:100%;overflow:hidden;">
+
+          <!-- Col 1: Route/group tree -->
+          <div id="lib-tree" style="width:200px;flex-shrink:0;border-right:2px solid #222;overflow-y:auto;padding:8px 0;">
+            <div class="file-list-hdr">ROUTES</div>
+          </div>
+
+          <!-- Col 2: Named saves list -->
+          <div id="lib-saves" style="width:260px;flex-shrink:0;border-right:2px solid #222;overflow-y:auto;padding:8px 0;">
+            <div class="file-list-hdr">SELECT A ROUTE</div>
+          </div>
+
+          <!-- Col 3: Preview + inject -->
+          <div id="lib-detail" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+            <div style="flex:1;overflow-y:auto;padding:20px;" id="lib-preview">
+              <div class="empty-state"><div class="big">♥</div>SELECT A SAVE FROM THE LIBRARY</div>
+            </div>
+            <div id="lib-footer" style="border-top:1px solid #222;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-shrink:0;">
+              <button class="ut-btn yellow" id="btn-lib-inject" disabled style="font-size:8px;">▼ INJECT INTO GAME</button>
+              <button class="ut-btn sm" id="btn-lib-edit" disabled>✎ OPEN IN EDITOR</button>
+              <span class="text-xs text-dim" id="lib-status">no save selected</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SLOTS panel ───────────────────────────── -->
+      <div class="panel active" id="panel-slots">
+        <div id="slots-header" class="flex items-center justify-between mb12" style="padding:12px 16px 0;">
+          <span class="text-xs text-dim" id="slots-game-label">UNDERTALE SAVES</span>
+          <div class="flex gap8">
+            <button class="ut-btn sm" id="btn-refresh-slots">↺ REFRESH</button>
+          </div>
+        </div>
+        <div style="padding:0 16px;flex:1;overflow-y:auto;">
+          <div class="slot-grid" id="slot-grid"></div>
+        </div>
+        <div id="slot-action-bar" style="padding:10px 16px;border-top:1px solid #222;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="ut-btn sm yellow" id="btn-slot-edit" disabled>✎ EDIT</button>
+          <button class="ut-btn sm blue" id="btn-slot-backup" disabled>▲ TO VAULT</button>
+          <button class="ut-btn sm" id="btn-slot-inject" disabled>▼ INJECT FROM VAULT</button>
+          <button class="ut-btn sm red" id="btn-slot-delete" disabled>✕ DELETE</button>
+        </div>
+      </div>
+
+      <!-- ── EDITOR panel ──────────────────────────── -->
+      <div class="panel" id="panel-editor">
+        <div id="editor-file-list-wrap" style="display:flex;flex-direction:column;overflow:hidden;width:180px;border-right:2px solid #222;flex-shrink:0;">
+          <div class="file-list-hdr" style="padding:10px 14px 6px;">FILES</div>
+          <div id="editor-file-list" style="flex:1;overflow-y:auto;"></div>
+        </div>
+        <div id="editor-main" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+          <div id="editor-tabs" style="display:flex;border-bottom:1px solid #222;background:#050505;flex-shrink:0;">
+            <button class="editor-tab-btn active" data-etab="fields">FIELDS</button>
+            <button class="editor-tab-btn" data-etab="raw">RAW TEXT</button>
+          </div>
+          <div id="editor-body" style="flex:1;overflow-y:auto;padding:16px;">
+            <div class="empty-state">
+              <div class="big">✦</div>
+              SELECT A FILE TO EDIT
+            </div>
+          </div>
+          <div id="editor-footer" style="border-top:1px solid #222;padding:8px 16px;display:flex;gap:8px;align-items:center;">
+            <button class="ut-btn sm yellow" id="btn-save-edit" disabled>✓ SAVE CHANGES</button>
+            <button class="ut-btn sm" id="btn-reload-edit" disabled>↺ RELOAD</button>
+            <span class="text-xs text-dim" id="editor-status">no file loaded</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── VAULT panel ───────────────────────────── -->
+      <div class="panel" id="panel-vault">
+        <div id="vault-list-pane">
+          <div id="vault-list-header">
+            <span>VAULT</span>
+            <button class="ut-btn sm" id="btn-vault-refresh">↺</button>
+          </div>
+          <div id="vault-filter" style="padding:6px 10px;border-bottom:1px solid #111;">
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button class="ut-btn sm active" data-vfilter="all" style="font-size:8px;padding:3px 6px;">ALL</button>
+              <button class="ut-btn sm" data-vfilter="undertale" style="font-size:8px;padding:3px 6px;">UT</button>
+              <button class="ut-btn sm" data-vfilter="uty" style="font-size:8px;padding:3px 6px;">UTY</button>
+              <button class="ut-btn sm" data-vfilter="deltarune" style="font-size:8px;padding:3px 6px;">DR</button>
+            </div>
+          </div>
+          <div id="vault-entries"></div>
+        </div>
+        <div id="vault-detail-pane">
+          <div class="empty-state">
+            <div class="big">✦</div>
+            SELECT AN ENTRY TO VIEW
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── Status bar ──────────────────────────────────── -->
+  <div id="status-bar">
+    <span>UNDERTALER v1.0</span>
+    <span id="status-game">GAME: UNDERTALE</span>
+    <span id="status-msg"></span>
+  </div>
+</div>
+
+<!-- ── Toast ────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ── Modal ────────────────────────────────────────── -->
+<div id="modal-overlay">
+  <div id="modal">
+    <h2 id="modal-title">BACKUP SAVE</h2>
+    <p id="modal-desc">Enter a name for this vault entry:</p>
+    <input type="text" id="modal-input" spellcheck="false" autocomplete="off" />
+    <div class="modal-actions">
+      <button class="ut-btn sm" id="modal-cancel">CANCEL</button>
+      <button class="ut-btn sm yellow" id="modal-confirm">OK</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="renderer.js"></script>
+</body>
+</html>
